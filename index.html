@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1726">
+<title>헛간 저울</title>
+<!-- meta:v2 -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="정필 수심명">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="헛간 저울">
+<meta property="og:description" content="Engine 5 부록 — 캐번디시 납공 사이의 아주 작은 인력 계산기, 지구 밀도로 지구 질량 구하기">
+<meta property="og:url" content="https://woojuntaek-lgtm.github.io/barn-scale/">
+<meta name="twitter:card" content="summary">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="헛간 저울">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d1726'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%235ec4c0' font-family='sans-serif' font-weight='700'%3E%ED%97%9B%3C/text%3E%3C/svg%3E">
+<meta name="description" content="Engine 5 부록 — 캐번디시 납공 사이의 아주 작은 인력 계산기, 지구 밀도로 지구 질량 구하기">
+<style>:root{--bg:#0d1726;--card:#142236;--card2:#1b2d47;--fg:#ecf4fb;--mut:#9fb4c8;--line:#28405e;--am:#5ec4c0;--ok:#5fcf8f;--bad:#ff7a6a;--sky:#8fc3ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;line-height:1.6}
+[hidden]{display:none!important}
+.wrap{max-width:560px;margin:0 auto;padding:12px 14px 40px}
+h1{font-size:22px;margin:8px 0 2px}.sub{color:var(--mut);font-size:13.5px;margin:0 0 12px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5}
+.tabs button{background:var(--card);color:var(--mut);border:1px solid var(--line);border-radius:12px;padding:9px 2px;font-size:13px;font-weight:700}
+.tabs button.on{background:var(--am);color:#06201f;border-color:var(--am)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+.card h2{font-size:17px;margin:0 0 6px}.card p{margin:6px 0;font-size:14.5px}
+.mut{color:var(--mut);font-size:13px}
+.btn{display:inline-block;background:var(--am);color:#06201f;border:0;border-radius:12px;padding:10px 15px;font-size:15px;font-weight:800;margin:4px 4px 4px 0}
+.btn.ghost{background:var(--card2);color:var(--fg);border:1px solid var(--line)}
+.btn:disabled{opacity:.45}
+canvas{width:100%;display:block;border-radius:12px;background:#0a1320;touch-action:manipulation}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input[type=range]{width:100%;accent-color:var(--am)}
+input[type=number],select{background:var(--card2);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:8px;font-size:15px;max-width:100%}
+.res{background:var(--card2);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14.5px}
+.tl{border-left:2px solid var(--am);margin:8px 0 0 6px;padding-left:14px}.tl div{margin:0 0 10px;font-size:14px}.tl b{color:var(--am)}
+label.ck{display:flex;gap:10px;align-items:flex-start;background:var(--card2);border-radius:12px;padding:10px;margin:6px 0;font-size:14.5px}
+label.ck input{width:20px;height:20px;margin-top:3px;accent-color:var(--am);flex:none}
+.opt{display:block;width:100%;text-align:left;background:var(--card2);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0;font-size:14.5px}
+.opt.ok{border-color:var(--ok);background:rgba(95,207,143,.15)}.opt.no{border-color:var(--bad);background:rgba(255,122,106,.12)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
+.note{font-size:12.5px;color:var(--mut);border-top:1px dashed var(--line);margin-top:10px;padding-top:8px}
+.big{font-size:26px;font-weight:800}
+.foot{text-align:center;font-size:12px;color:#8a8a8a;margin:18px 0 calc(24px + env(safe-area-inset-bottom))}.foot a{color:inherit}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>헛간 저울</h1>
+<p class="sub">Engine 5 캐번디시 실험 부록 · 정필 수심명</p>
+<div class="tabs"><button class="on" data-t="t1">① 작은 힘</button><button data-t="t2">② 지구의 무게</button><button data-t="t3">③ 정리</button></div>
+<section id="t1"><div class="card"><h2>납공 사이의 인력</h2><canvas id="fc" width="520" height="190"></canvas>
+<p>두 공 중심 사이 거리 <b id="rv"></b></p><input type="range" id="r" min="18" max="60" value="23">
+<div class="res" id="fr"></div><p class="note">작은 납공 약 0.73kg, 큰 납공 약 158kg(캐번디시의 장치). 중력 상수 G = 6.674×10⁻¹¹ (지금 값, 캐번디시 논문에는 직접 나오지 않음).</p></div></section><section id="t2" hidden><div class="card"><h2>밀도 × 부피 = 질량</h2><p>지구 평균 밀도(물의 몇 배) <b id="dv"></b></p><input type="range" id="d" min="400" max="700" value="551">
+<div class="row"><button class="btn ghost dp" data-v="548">캐번디시 1798 (5.48)</button><button class="btn ghost dp" data-v="545">베일리 정정 (5.448)</button><button class="btn ghost dp" data-v="551">지금 값 (약 5.51)</button></div>
+<div class="res big" id="mr"></div><p class="mut">지구 부피 약 1.083×10²¹ m³. 겉의 바위(약 2.7)보다 훨씬 무거우니 속은 더 무거운 물질.</p></div></section><section id="t3" hidden><div class="card"><div class="tl"><div><b>1793년</b> · 장치를 만든 미첼 사망.</div><div><b>1797년</b> · 캐번디시, 닫힌 헛간에서 실험 시작(밖에서 줄·도르래로 조작).</div><div><b>1798년 6월</b> · 왕립학회지 발표, 지구 밀도 물의 약 5.5배.</div><div><b>1821년</b> · 베일리, 산술 실수 발견 → 5.448.</div><div><b>지금</b> · 중력 상수는 가장 정밀하게 재기 어려운 상수 가운데 하나.</div></div></div><div id="qz"></div></section>
+<p class="note">배움을 돕는 무료 앱입니다. 그림은 원리를 보여 주는 개념도이며, 수치는 공개된 기록과 자료로 확인한 값입니다.</p>
+<div class="foot">정필 수심명 · <a href="https://blog.naver.com/omyman" target="_blank" rel="noopener">블로그</a> · 성찰과 배움을 돕는 무료 앱</div>
+</div>
+<script>
+(function(){"use strict";
+var $=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+var touched=false;document.addEventListener("pointerdown",function(){touched=true},{once:true});
+function buzz(ms){try{if(touched&&navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
+$$("canvas").forEach(function(cv){cv.dataset.h=(cv.height/cv.width).toFixed(4)});
+function fit(cv){if(typeof cv==="string")cv=$(cv);var r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1,w=Math.max(10,r.width);cv.width=Math.round(w*d);cv.height=Math.round(w*cv.dataset.h*d);var c=cv.getContext("2d");c.setTransform(d,0,0,d,0,0);return{c:c,w:w,h:w*cv.dataset.h}}
+function rr(c,x,y,w,h,r){r=Math.min(r,Math.abs(w)/2,Math.abs(h)/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+var CUR="t1",DRAW={};
+$$(".tabs button").forEach(function(b){b.addEventListener("click",function(){$$(".tabs button").forEach(function(x){x.classList.toggle("on",x===b)});$$("section").forEach(function(s){s.hidden=s.id!==b.dataset.t});CUR=b.dataset.t;if(DRAW[CUR])DRAW[CUR]();window.scrollTo(0,0)})});
+window.addEventListener("resize",function(){if(DRAW[CUR])DRAW[CUR]()});
+function quiz(box,items){var el=$(box);items.forEach(function(q,qi){var d=document.createElement("div");d.className="card";d.innerHTML="<p><b>Q"+(qi+1)+". "+q.q+"</b></p>";q.o.forEach(function(o,i){var b=document.createElement("button");b.className="opt";b.textContent=o;b.addEventListener("click",function(){d.querySelectorAll(".opt").forEach(function(x,j){x.disabled=true;if(j===q.a)x.classList.add("ok")});if(i!==q.a)b.classList.add("no");buzz(i===q.a?20:60);var e=document.createElement("p");e.className="mut";e.innerHTML=(i===q.a?"정답! ":"아쉬워요. ")+q.e;d.appendChild(e)});d.appendChild(b)});el.appendChild(d)})}
+
+
+var G=6.674e-11,m=.73,M=158;
+function df(){var r=+$("#r").value/100,F=G*m*M/(r*r),W=m*9.81;$("#rv").textContent=(r*100).toFixed(0)+"cm";$("#fr").innerHTML="인력 <b>"+(F*1e7).toFixed(2)+"×10⁻⁷ N</b><br>작은 공 무게("+W.toFixed(2)+"N)의 약 <b>"+Math.round(W/F/1e4).toLocaleString()+"만분의 1</b><br><span class='mut'>사람의 체온, 바람, 바닥의 진동만으로도 흐트러질 크기입니다.</span>";
+ var f=fit("#fc"),c=f.c,w=f.w,h=f.h;c.clearRect(0,0,w,h);var y=h/2,sx=w*.15,bx=sx+r*w*1.1;c.strokeStyle="#9fb4c8";c.beginPath();c.moveTo(sx,10);c.lineTo(sx,y-10);c.stroke();c.fillStyle="#b9c4cf";c.beginPath();c.arc(sx,y,10,0,7);c.fill();c.fillStyle="#7f8b96";c.beginPath();c.arc(bx,y,40,0,7);c.fill();
+ c.strokeStyle="#5ec4c0";c.lineWidth=2;c.beginPath();c.moveTo(sx+14,y);c.lineTo(Math.max(sx+20,bx-46),y);c.stroke();c.fillStyle="#9fb4c8";c.font="12px sans-serif";c.textAlign="center";c.fillText("0.73kg",sx,y+28);c.fillText("158kg",bx,y+58)}
+$("#r").oninput=df;DRAW.t1=df;
+function dm(){var d=+$("#d").value/100,Mass=d*1000*1.0832e21;$("#dv").textContent=d.toFixed(2)+"배";$("#mr").textContent="약 "+(Mass/1e24).toFixed(2)+" × 10²⁴ kg"}
+$("#d").oninput=dm;$$(".dp").forEach(function(b){b.onclick=function(){$("#d").value=b.dataset.v;dm()}});DRAW.t2=dm;
+quiz("#qz",[{q:"캐번디시가 헛간에 아무도 들이지 않은 까닭은?",o:["비밀 유지","체온과 흔들림이 아주 작은 힘을 흐트러뜨려서","날씨가 추워서"],a:1,e:"자신의 체온까지 실험 밖으로 내보냈습니다."},{q:"지구 밀도가 겉의 바위보다 큰 것이 뜻하는 것은?",o:["지구 속이 비어 있다","속에 더 무거운 물질이 있다","측정이 틀렸다"],a:1,e:"지금은 철과 니켈이 많은 핵이 있다고 봅니다."}]);
+
+if(DRAW.t1)DRAW.t1();
+})();
+</script>
+</body>
+</html>
